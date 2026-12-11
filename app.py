@@ -937,6 +937,11 @@ with left_col:
     ctx = webrtc_streamer(
         key="stressvision-camera",
         mode=WebRtcMode.SENDRECV,
+        rtc_configuration={
+            "iceServers": [
+                {"urls": ["stun:stun.l.google.com:19302"]}
+            ]
+        },
         video_processor_factory=(
             lambda: StressVisionProcessor()
         ),
