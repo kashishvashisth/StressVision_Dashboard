@@ -457,7 +457,7 @@ header[data-testid="stHeader"] { background: transparent; }
 
 def check_backend():
     try:
-        response = requests.get(f"{BACKEND_URL}/health", timeout=2)
+        response = requests.get(f"{BACKEND_URL}/health", timeout=20)
         return response.status_code == 200
     except Exception:
         return False
