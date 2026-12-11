@@ -1,4 +1,5 @@
 import os
+import threading
 import cv2
 import numpy as np
 import tensorflow as tf
@@ -38,16 +39,24 @@ print("\n" + "=" * 60)
 print("StressVision Backend")
 print("=" * 60)
 
-print("\nLoading YOLO11n...")
-yolo_model = YOLO(YOLO_PATH)
-print("✓ YOLO11n loaded")
+yolo_model = None
+cnn_model = None
+model_lock = threading.Lock()
 
-print("\nLoading Custom CNN...")
-cnn_model = tf.keras.models.load_model(CNN_PATH)
-print("✓ Custom CNN loaded")
 
-print("\nModels ready.")
-print("=" * 60)
+def load_models():
+    global yolo_model, cnn_model
+
+    with model_lock:
+        if yolo_model is None:
+            print("Loading YOLO11n...")
+            yolo_model = YOLO(YOLO_PATH)
+            print("YOLO11n loaded")
+
+        if cnn_model is None:
+            print("Loading Custom CNN...")
+            cnn_model = tf.keras.models.load_model(CNN_PATH)
+            print("Custom CNN loaded")
 
 
 # ============================================================
@@ -130,6 +139,8 @@ def predict():
         # ----------------------------------------------------
         # YOLO DETECTION
         # ----------------------------------------------------
+
+        load_models()
 
         results = yolo_model.predict(
             source=frame,
