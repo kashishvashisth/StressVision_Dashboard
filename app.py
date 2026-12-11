@@ -29,7 +29,13 @@ st.set_page_config(
 # CONFIG
 # ============================================================
 
-BACKEND_URL = os.environ.get("BACKEND_URL", "http://127.0.0.1:5000").rstrip("/")
+BACKEND_URL = os.environ.get("BACKEND_URL")
+if not BACKEND_URL:
+    try:
+        BACKEND_URL = st.secrets["BACKEND_URL"]
+    except Exception:
+        BACKEND_URL = "http://127.0.0.1:5000"
+BACKEND_URL = BACKEND_URL.rstrip("/")
 STRESS_THRESHOLD = 0.76
 MAX_HISTORY = 300
 API_TIMEOUT = 8
