@@ -2,9 +2,7 @@ import os
 import threading
 import cv2
 import numpy as np
-import tensorflow as tf
 from flask import Flask, request, jsonify
-from ultralytics import YOLO
 
 
 # ============================================================
@@ -48,6 +46,8 @@ def load_models():
     global yolo_model, cnn_model
 
     with model_lock:
+        import tensorflow as tf
+        from ultralytics import YOLO
         if yolo_model is None:
             print("Loading YOLO11n...")
             yolo_model = YOLO(YOLO_PATH)
