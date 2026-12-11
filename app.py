@@ -1,3 +1,4 @@
+import os
 import time
 import uuid
 import threading
@@ -28,7 +29,7 @@ st.set_page_config(
 # CONFIG
 # ============================================================
 
-BACKEND_URL = "https://stressvision-dashboard.onrender.com"
+BACKEND_URL = os.environ.get("BACKEND_URL", "http://127.0.0.1:5000").rstrip("/")
 STRESS_THRESHOLD = 0.76
 MAX_HISTORY = 300
 API_TIMEOUT = 8
