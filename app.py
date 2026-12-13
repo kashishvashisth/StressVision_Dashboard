@@ -945,11 +945,30 @@ with left_col:
         key="stressvision-camera",
         mode=WebRtcMode.SENDRECV,
         rtc_configuration={
-    "iceServers": [
-        {"urls": ["stun:stun.l.google.com:19302"]},
-        {"urls": ["stun:stun.cloudflare.com:3478"]}
-    ]
-},
+            "iceServers": [
+                {"urls": ["stun:stun.relay.metered.ca:80"]},
+                {
+                    "urls": ["turn:global.relay.metered.ca:80"],
+                    "username": st.secrets["METERED_TURN_USERNAME"],
+                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                },
+                {
+                    "urls": ["turn:global.relay.metered.ca:80?transport=tcp"],
+                    "username": st.secrets["METERED_TURN_USERNAME"],
+                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                },
+                {
+                    "urls": ["turn:global.relay.metered.ca:443"],
+                    "username": st.secrets["METERED_TURN_USERNAME"],
+                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                },
+                {
+                    "urls": ["turns:global.relay.metered.ca:443?transport=tcp"],
+                    "username": st.secrets["METERED_TURN_USERNAME"],
+                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                },
+            ]
+        },
         video_processor_factory=(
             lambda: StressVisionProcessor()
         ),
