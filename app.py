@@ -29,13 +29,21 @@ st.set_page_config(
 # CONFIG
 # ============================================================
 
-BACKEND_URL = os.environ.get("BACKEND_URL")
-if not BACKEND_URL:
+def get_config_value(name):
+    value = os.environ.get(name)
+    if value:
+        return value
     try:
-        BACKEND_URL = st.secrets["BACKEND_URL"]
+        return st.secrets[name]
     except Exception:
-        BACKEND_URL = "http://127.0.0.1:5000"
+        return None
+
+
+BACKEND_URL = get_config_value("BACKEND_URL") or "http://127.0.0.1:5000"
 BACKEND_URL = BACKEND_URL.rstrip("/")
+
+METERED_TURN_USERNAME = get_config_value("METERED_TURN_USERNAME")
+METERED_TURN_CREDENTIAL = get_config_value("METERED_TURN_CREDENTIAL")
 STRESS_THRESHOLD = 0.76
 MAX_HISTORY = 300
 API_TIMEOUT = 8
@@ -949,23 +957,23 @@ with left_col:
                 {"urls": ["stun:stun.relay.metered.ca:80"]},
                 {
                     "urls": ["turn:global.relay.metered.ca:80"],
-                    "username": st.secrets["METERED_TURN_USERNAME"],
-                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                    "username": METERED_TURN_USERNAME,
+                    "credential": METERED_TURN_CREDENTIAL,
                 },
                 {
                     "urls": ["turn:global.relay.metered.ca:80?transport=tcp"],
-                    "username": st.secrets["METERED_TURN_USERNAME"],
-                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                    "username": METERED_TURN_USERNAME,
+                    "credential": METERED_TURN_CREDENTIAL,
                 },
                 {
                     "urls": ["turn:global.relay.metered.ca:443"],
-                    "username": st.secrets["METERED_TURN_USERNAME"],
-                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                    "username": METERED_TURN_USERNAME,
+                    "credential": METERED_TURN_CREDENTIAL,
                 },
                 {
                     "urls": ["turns:global.relay.metered.ca:443?transport=tcp"],
-                    "username": st.secrets["METERED_TURN_USERNAME"],
-                    "credential": st.secrets["METERED_TURN_CREDENTIAL"],
+                    "username": METERED_TURN_USERNAME,
+                    "credential": METERED_TURN_CREDENTIAL,
                 },
             ]
         },

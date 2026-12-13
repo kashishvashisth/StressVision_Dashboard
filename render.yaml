@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: stressvision-single
+    runtime: python
+    buildCommand: pip install -r requirements.txt -r requirements-backend.txt
+    startCommand: bash start.sh
+    envVars:
+      - key: BACKEND_URL
+        value: http://127.0.0.1:5000
+      - key: METERED_TURN_USERNAME
+        sync: false
+      - key: METERED_TURN_CREDENTIAL
+        sync: false
