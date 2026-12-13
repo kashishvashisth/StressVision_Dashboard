@@ -1,70 +1,194 @@
 # StressVision Dashboard
 
-A computer vision-based application for facial feature detection and stress prediction.
+A real-time computer vision dashboard for facial feature detection and experimental stress-level analysis using deep learning.
 
 ## Features
-- YOLO11n face and facial feature detection
-- Custom CNN stress prediction
-- Live webcam processing
-- Flask prediction backend
-- Streamlit interactive dashboard
-- WebRTC camera streaming
+
+- Real-time webcam video analysis
+- YOLO11n-based detection of Face, Left Eye, Right Eye, and Mouth
+- Custom CNN-based stress prediction
+- Session-level analysis using the 75th percentile (P75)
+- LOW/HIGH session classification
+- Interactive Streamlit dashboard
+- Flask backend for model inference
+- WebRTC-based webcam streaming
 
 ## Requirements
+
+Before starting, make sure you have:
+
 - Python 3.11
 - Git
-- Webcam
-- Internet connection
+- A working webcam
+- Internet connection for installing dependencies
+- A modern web browser (Chrome, Edge, Firefox, or Safari)
 
-## 1. Clone Repository
-    git clone https://github.com/kashishvashisth/StressVision_Dashboard.git
-    cd StressVision_Dashboard
+**Supported environments:**
+- macOS
+- Linux
+- Windows using WSL2 (Ubuntu recommended)
 
-## 2. Create Virtual Environment
-    python3.11 -m venv venv
-    source venv/bin/activate
+## 1. Clone the Repository
 
-## 3. Install Dependencies
-    pip install --upgrade pip
-    pip install -r requirements.txt -r requirements-backend.txt
+Open Terminal (macOS/Linux) or your WSL2 Ubuntu terminal (Windows).
 
-## 4. Configure TURN Credentials
-Set your own Metered TURN credentials:
+```bash
+git clone https://github.com/kashishvashisth/StressVision_Dashboard.git
+cd StressVision_Dashboard
+```
 
-    export METERED_TURN_USERNAME="YOUR_USERNAME"
-    export METERED_TURN_CREDENTIAL="YOUR_CREDENTIAL"
+## 2. Check Python Version
 
-Never upload real credentials to GitHub.
+```bash
+python3.11 --version
+```
 
-## 5. Run the Application
-    PORT=8501 bash start.sh
+Python 3.11 is recommended for this project.
 
-This starts the Flask backend on port 5000 and Streamlit dashboard on port 8501.
+If Python 3.11 is not installed, install it before continuing.
 
-## 6. Open Dashboard
-Visit http://localhost:8501 in your browser.
+## 3. Create a Virtual Environment
 
-Allow camera permission and click the camera Start button.
+```bash
+python3.11 -m venv venv
+```
 
-## 7. Backend Health Check
-Visit http://127.0.0.1:5000/health
+Activate the environment:
 
-## 8. Stop Application
-Press Control + C in the terminal.
+**macOS / Linux / WSL2:**
+
+```bash
+source venv/bin/activate
+```
+
+After activation, `(venv)` should appear in your terminal.
+
+## 4. Upgrade pip
+
+```bash
+python -m pip install --upgrade pip
+```
+
+## 5. Install Project Dependencies
+
+Install both frontend and backend dependencies:
+
+```bash
+pip install -r requirements.txt -r requirements-backend.txt
+```
+
+This may take a few minutes because the project uses computer vision and deep learning libraries.
+
+## 6. Check Model Files
+
+Make sure these model files are available:
+
+```text
+models/
+├── best.pt
+└── custom_cnn_best.keras
+```
+
+Both model files are required for prediction.
+
+## 7. Start the Application
+
+Run the following command from the project root directory:
+
+```bash
+PORT=8501 bash start.sh
+```
+
+This starts:
+
+- Flask backend on port 5000
+- Streamlit dashboard on port 8501
+
+The backend health check is performed automatically by the startup script.
+
+Keep this terminal running while using the application.
+
+## 8. Open the Dashboard
+
+Open your browser and visit:
+
+http://localhost:8501
+
+Allow camera permission when your browser asks for it.
+
+Click the camera Start button to begin webcam streaming.
+
+## 9. Check Backend Health
+
+To verify that the backend is running, open:
+
+http://127.0.0.1:5000/health
+
+A successful response should show the backend status as OK.
+
+## 10. Stop the Application
+
+Go back to the terminal where the application is running.
+
+Press:
+
+```text
+Control + C
+```
+
+This stops the running application.
 
 ## Project Structure
-- app.py - Streamlit dashboard
-- backend.py - Flask prediction backend
-- start.sh - Starts backend and dashboard
-- requirements.txt - Dashboard dependencies
-- requirements-backend.txt - Backend dependencies
-- models/best.pt - YOLO model
-- models/custom_cnn_best.keras - CNN model
+
+```text
+StressVision_Dashboard/
+│
+├── app.py
+├── backend.py
+├── start.sh
+├── requirements.txt
+├── requirements-backend.txt
+├── render.yaml
+│
+└── models/
+    ├── best.pt
+    └── custom_cnn_best.keras
+```
 
 ## Troubleshooting
-- Check browser camera permissions if the webcam does not start.
-- Check terminal logs if the backend does not start.
-- Verify TURN credentials if WebRTC fails.
-- Ensure both model files are present in the models directory.
 
-Note: Successful local camera operation does not guarantee camera connectivity on every public hosting platform.
+**1. Python command not found**
+
+Check whether Python 3.11 is installed and available in your terminal.
+
+**2. Dependency installation fails**
+
+Upgrade pip and retry installing the requirements.
+
+**3. Webcam does not start**
+
+- Allow camera access in browser settings.
+- Make sure no other application is using the webcam.
+- Use `http://localhost:8501` rather than a remote HTTP address.
+- Check terminal logs for WebRTC errors.
+
+**4. Backend is not responding**
+
+Check whether the Flask backend started successfully and whether port 5000 is available.
+
+**5. Model file not found**
+
+Verify that both model files exist inside the `models/` directory.
+
+## Important Notes
+
+- Metered TURN credentials are not required as a mandatory step for the basic local setup.
+- WebRTC connectivity can depend on network and firewall conditions.
+- Local webcam functionality does not guarantee that webcam streaming will work on every public hosting platform.
+- Do not upload private credentials or secrets to GitHub.
+
+---
+
+**Repository:** https://github.com/kashishvashisth/StressVision_Dashboard
+
+**Local Dashboard:** http://localhost:8501
