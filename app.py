@@ -1,4 +1,5 @@
 import os
+import base64
 import time
 import uuid
 import threading
@@ -9,6 +10,8 @@ import numpy as np
 import pandas as pd
 import requests
 import streamlit as st
+
+from camera_component import camera_component
 
 from streamlit_webrtc import VideoProcessorBase, WebRtcMode, webrtc_streamer
 
@@ -748,6 +751,139 @@ class StressVisionProcessor(VideoProcessorBase):
         return frame.from_ndarray(img, format="bgr24")
 
 
+
+
+class BrowserStressProcessor:
+    """Processes JPEG frames received from the browser camera."""
+
+    def __init__(self):
+        store.reset()
+        self.probability_history = deque(maxlen=MAX_HISTORY)
+        self.start_time = time.time()
+        self.frames_analyzed = 0
+        self.current_probability = None
+        self.session_probability = None
+        self.current_level = "WAITING"
+        self.face_detected = False
+        self.left_eye_detected = False
+        self.right_eye_detected = False
+        self.mouth_detected = False
+        self.backend_error = False
+        self.annotated_frame = None
+
+    def process_jpeg(self, image_bytes):
+        try:
+            encoded = np.frombuffer(image_bytes, dtype=np.uint8)
+            img = cv2.imdecode(encoded, cv2.IMREAD_COLOR)
+
+            if img is None:
+                raise ValueError("Invalid camera image")
+
+            response = requests.post(
+                f"{BACKEND_URL}/predict",
+                files={
+                    "image": ("frame.jpg", image_bytes, "image/jpeg")
+                },
+                timeout=API_TIMEOUT,
+            )
+            response.raise_for_status()
+
+            data = response.json()
+            if not data.get("success"):
+                raise RuntimeError(data.get("error", "Prediction failed"))
+
+            probability = float(
+                np.clip(float(data.get("probability_high", 0.0)), 0.0, 1.0)
+            )
+
+            self.current_probability = probability
+            self.probability_history.append(probability)
+            self.frames_analyzed += 1
+
+            detection_status = data.get("detection_status", {})
+            self.face_detected = bool(detection_status.get("Face", False))
+            self.left_eye_detected = bool(detection_status.get("Left Eye", False))
+            self.right_eye_detected = bool(detection_status.get("Right Eye", False))
+            self.mouth_detected = bool(detection_status.get("Mouth", False))
+
+            # Restore the original yellow YOLO detection overlays.
+            detections = data.get("detections", [])
+
+            for detection in detections:
+                box = detection.get("box", [])
+
+                if len(box) != 4:
+                    continue
+
+                x1, y1, x2, y2 = map(int, box)
+
+                class_name = detection.get("class_name", "Region")
+                confidence = float(detection.get("confidence", 0.0))
+
+                cv2.rectangle(
+                    img,
+                    (x1, y1),
+                    (x2, y2),
+                    (0, 255, 255),
+                    2,
+                )
+
+                label = f"{class_name} {confidence:.2f}"
+
+                cv2.putText(
+                    img,
+                    label,
+                    (x1, max(y1 - 8, 20)),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.50,
+                    (0, 255, 255),
+                    2,
+                    cv2.LINE_AA,
+                )
+
+            if len(self.probability_history) >= 5:
+                self.session_probability = float(
+                    np.percentile(list(self.probability_history), 75)
+                )
+
+                self.current_level = (
+                    "HIGH"
+                    if self.session_probability >= STRESS_THRESHOLD
+                    else "LOW"
+                )
+
+            store.update(
+                probability=self.current_probability,
+                session_probability=self.session_probability,
+                level=self.current_level,
+                face=self.face_detected,
+                left_eye=self.left_eye_detected,
+                right_eye=self.right_eye_detected,
+                mouth=self.mouth_detected,
+                duration_seconds=time.time() - self.start_time,
+            )
+
+            # Send the annotated frame back to the browser component.
+            encoded_ok, annotated_buffer = cv2.imencode(
+                ".jpg",
+                img,
+                [cv2.IMWRITE_JPEG_QUALITY, 80],
+            )
+
+            if encoded_ok:
+                self.annotated_frame = (
+                    "data:image/jpeg;base64,"
+                    + base64.b64encode(annotated_buffer.tobytes()).decode("utf-8")
+                )
+
+            self.backend_error = False
+            return True, None
+
+        except Exception as exc:
+            self.backend_error = True
+            return False, str(exc)
+
+
 # ============================================================
 # SIDEBAR
 # ============================================================
@@ -949,43 +1085,65 @@ with left_col:
         """
     )
 
-    ctx = webrtc_streamer(
+    # Keep one processor for this Streamlit session.
+    if "stressvision_browser_processor" not in st.session_state:
+        st.session_state.stressvision_browser_processor = (
+            BrowserStressProcessor()
+        )
+
+    if "stressvision_last_sequence" not in st.session_state:
+        st.session_state.stressvision_last_sequence = -1
+
+    if "stressvision_overlay_frame" not in st.session_state:
+        st.session_state.stressvision_overlay_frame = None
+
+    camera_value = camera_component(
         key="stressvision-camera",
-        mode=WebRtcMode.SENDRECV,
-        rtc_configuration={
-            "iceServers": [
-                {"urls": ["stun:stun.relay.metered.ca:80"]},
-                {
-                    "urls": ["turn:global.relay.metered.ca:80"],
-                    "username": METERED_TURN_USERNAME,
-                    "credential": METERED_TURN_CREDENTIAL,
-                },
-                {
-                    "urls": ["turn:global.relay.metered.ca:80?transport=tcp"],
-                    "username": METERED_TURN_USERNAME,
-                    "credential": METERED_TURN_CREDENTIAL,
-                },
-                {
-                    "urls": ["turn:global.relay.metered.ca:443"],
-                    "username": METERED_TURN_USERNAME,
-                    "credential": METERED_TURN_CREDENTIAL,
-                },
-                {
-                    "urls": ["turns:global.relay.metered.ca:443?transport=tcp"],
-                    "username": METERED_TURN_USERNAME,
-                    "credential": METERED_TURN_CREDENTIAL,
-                },
-            ]
-        },
-        video_processor_factory=(
-            lambda: StressVisionProcessor()
-        ),
-        media_stream_constraints={
-            "video": True,
-            "audio": False,
-        },
-        async_processing=True,
+        overlay_frame=st.session_state.stressvision_overlay_frame,
     )
+
+    if isinstance(camera_value, dict):
+        event_type = camera_value.get("type")
+
+        if event_type == "error":
+            st.error(f"Camera error: {camera_value.get('message', 'Unknown error')}")
+
+        elif event_type == "frame":
+            sequence = camera_value.get("sequence", -1)
+            image_data = camera_value.get("image", "")
+
+            if (
+                image_data
+                and sequence != st.session_state.stressvision_last_sequence
+            ):
+                st.session_state.stressvision_last_sequence = sequence
+
+                try:
+                    if "," in image_data:
+                        image_data = image_data.split(",", 1)[1]
+
+                    image_bytes = base64.b64decode(image_data)
+
+                    processor_instance = (
+                        st.session_state.stressvision_browser_processor
+                    )
+
+                    success, error = processor_instance.process_jpeg(image_bytes)
+
+                    if success:
+                        st.session_state.stressvision_overlay_frame = (
+                            processor_instance.annotated_frame
+                        )
+                    else:
+                        st.error(f"Prediction error: {error}")
+
+                except Exception as exc:
+                    st.error(f"Camera frame processing error: {exc}")
+
+    # The existing dashboard below reads the persistent SessionStore.
+    # ctx remains None so the original WebRTC processor is not selected.
+    ctx = None
+
 
 
 # ============================================================

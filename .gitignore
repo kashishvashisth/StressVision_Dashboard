@@ -12,3 +12,8 @@ __pycache__/
 *.log
 *.tmp
 *.bak
+
+# Local backup and Python cache
+app.py.backup
+__pycache__/
+*.py[cod]
