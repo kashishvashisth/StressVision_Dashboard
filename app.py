@@ -846,11 +846,49 @@ class BrowserStressProcessor:
                     np.percentile(list(self.probability_history), 75)
                 )
 
-                self.current_level = (
-                    "HIGH"
-                    if self.session_probability >= STRESS_THRESHOLD
-                    else "LOW"
+                if self.session_probability >= STRESS_THRESHOLD:
+                    self.current_level = "HIGH"
+                    text_color = (90, 100, 255)
+                else:
+                    self.current_level = "LOW"
+                    text_color = (80, 225, 180)
+
+                cv2.rectangle(
+                    img, (15, 15), (360, 95), (5, 15, 28), -1
                 )
+
+                cv2.putText(
+                    img,
+                    f"ESTIMATED: {self.current_level}",
+                    (28, 47),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.72,
+                    text_color,
+                    2,
+                    cv2.LINE_AA,
+                )
+
+                cv2.putText(
+                    img,
+                    f"Session P75: {self.session_probability:.2f}",
+                    (28, 75),
+                    cv2.FONT_HERSHEY_SIMPLEX,
+                    0.53,
+                    (215, 225, 235),
+                    1,
+                    cv2.LINE_AA,
+                )
+
+            cv2.putText(
+                img,
+                "BACKEND CONNECTED",
+                (20, img.shape[0] - 25),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.50,
+                (80, 225, 180),
+                2,
+                cv2.LINE_AA,
+            )
 
             store.update(
                 probability=self.current_probability,
