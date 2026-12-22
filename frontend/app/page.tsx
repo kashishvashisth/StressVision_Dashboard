@@ -416,6 +416,12 @@ export default function Home() {
                   )}
                 </div>
 
+                {error && (
+                  <div role="alert" className="mt-3 rounded-lg border border-red-400/30 bg-red-400/10 p-3 text-sm text-red-200">
+                    {error}
+                  </div>
+                )}
+
                 <div className="flex flex-wrap items-center justify-between gap-3 mt-5">
                   <div className="flex items-center gap-2 text-xs muted">
                     <span className={`w-2 h-2 rounded-full ${cameraReady ? "bg-emerald-400" : "bg-slate-500"}`} />
