@@ -17,3 +17,9 @@ __pycache__/
 app.py.backup
 __pycache__/
 *.py[cod]
+
+# Next.js frontend
+node_modules/
+.next/
+out/
+.vercel/

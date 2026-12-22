@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+:root {
+  --background: #06101f;
+  --foreground: #f5f7fb;
+  --muted: #8795a9;
+  --mint: #53e0b0;
+  --pink: #ff6f91;
+  --panel: rgba(12, 29, 49, 0.88);
+  --border: rgba(150, 180, 220, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--background);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(31, 86, 150, 0.20), transparent 38%),
+    radial-gradient(ellipse at 95% 5%, rgba(84, 56, 150, 0.17), transparent 35%),
+    linear-gradient(135deg, #06101f, #081426 55%, #0b1021);
+}
+
+button {
+  font: inherit;
+}
+
+.dashboard-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+
+.sidebar {
+  min-height: 100vh;
+  padding: 30px 20px;
+  background: linear-gradient(180deg, #06101d, #07101b 65%, #050b14);
+  border-right: 1px solid var(--border);
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  color: #06101f;
+  background: var(--mint);
+  font-weight: 900;
+  font-size: 19px;
+  box-shadow: 0 0 28px rgba(83, 224, 176, 0.18);
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.brand-subtitle,
+.muted {
+  color: var(--muted);
+}
+
+.nav-button {
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #aab7c9;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: 160ms ease;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  color: var(--mint);
+  border-color: rgba(83, 224, 176, 0.18);
+  background: rgba(83, 224, 176, 0.08);
+}
+
+.main-content {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 34px clamp(20px, 4vw, 56px) 48px;
+}
+
+.panel {
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: linear-gradient(145deg, rgba(20, 40, 66, 0.88), rgba(8, 21, 38, 0.91));
+  box-shadow: 0 16px 42px rgba(0, 0, 0, 0.16);
+}
+
+.section-label {
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.metric-value {
+  font-size: clamp(25px, 3vw, 34px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid rgba(83, 224, 176, 0.22);
+  border-radius: 999px;
+  color: var(--mint);
+  background: rgba(83, 224, 176, 0.08);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.camera-placeholder {
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed rgba(150, 180, 220, 0.22);
+  border-radius: 15px;
+  background: rgba(2, 10, 20, 0.48);
+  color: var(--muted);
+}
+
+.detection-chip {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 11px;
+  color: #aab7c9;
+  background: rgba(255, 255, 255, 0.025);
+  font-size: 12px;
+}
+
+.detection-chip.detected {
+  color: var(--mint);
+  border-color: rgba(83, 224, 176, 0.22);
+  background: rgba(83, 224, 176, 0.07);
+}
+
+@media (max-width: 900px) {
+  .dashboard-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    min-height: auto;
+    padding: 18px 20px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}
+
+@media (max-width: 600px) {
+  .main-content {
+    padding: 24px 15px 36px;
+  }
+
+  .panel {
+    border-radius: 16px;
+  }
+}

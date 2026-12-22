@@ -9,8 +9,9 @@ from flask import Flask, request, jsonify
 # CONFIG
 # ============================================================
 
-YOLO_PATH = "models/best.pt"
-CNN_PATH = "models/custom_cnn_best.keras"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+YOLO_PATH = os.path.join(BASE_DIR, "models", "best.pt")
+CNN_PATH = os.path.join(BASE_DIR, "models", "custom_cnn_best.keras")
 
 CNN_SIZE = (128, 128)
 
@@ -27,6 +28,13 @@ CLASS_NAMES = {
 # ============================================================
 
 app = Flask(__name__)
+
+@app.after_request
+def add_cors_headers(response):
+    response.headers["Access-Control-Allow-Origin"] = os.environ.get("FRONTEND_ORIGIN", "*")
+    response.headers["Access-Control-Allow-Headers"] = "Content-Type"
+    response.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    return response
 
 
 # ============================================================
@@ -305,14 +313,15 @@ if __name__ == "__main__":
 
     print("\n")
     print("StressVision Backend running at:")
-    print("http://127.0.0.1:5000")
+    port = int(os.environ.get("PORT", 5000))
+    print(f"http://0.0.0.0:{port}")
     print("\nHealth:")
-    print("http://127.0.0.1:5000/health")
+    print(f"http://127.0.0.1:{port}/health")
     print("\n")
 
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
         debug=False,
         threaded=True
     )

@@ -1,13 +1,9 @@
 services:
   - type: web
-    name: stressvision-single
+    name: stressvision-api
     runtime: python
-    buildCommand: pip install -r requirements.txt -r requirements-backend.txt
-    startCommand: bash start.sh
+    buildCommand: pip install -r requirements-backend.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 2 --timeout 120 backend:app
     envVars:
-      - key: BACKEND_URL
-        value: http://127.0.0.1:5000
-      - key: METERED_TURN_USERNAME
-        sync: false
-      - key: METERED_TURN_CREDENTIAL
+      - key: FRONTEND_ORIGIN
         sync: false
