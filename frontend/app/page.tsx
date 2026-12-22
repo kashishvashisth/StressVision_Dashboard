@@ -129,7 +129,7 @@ export default function Home() {
       formData.append("image", blob, "frame.jpg");
 
       const controller = new AbortController();
-      const timeoutId = window.setTimeout(() => controller.abort(), 8000);
+      const timeoutId = window.setTimeout(() => controller.abort(), 60000);
 
       let response: Response;
       try {
