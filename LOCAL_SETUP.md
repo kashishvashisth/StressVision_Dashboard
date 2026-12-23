@@ -1,82 +1,171 @@
+# StressVision Dashboard — Local Setup Guide
 
-# StressVision Dashboard — Local Setup
+Follow these steps in order to run the project on your local machine.
 
 ## Requirements
+
+Before starting, install:
 - Python 3.11
 - Node.js LTS and npm
 - Git
-- Webcam and modern browser
+- A modern web browser
+- Webcam
 
-## 1. Clone Repository
+## STEP 1 — Clone the GitHub Repository
 
-```bash
-git clone https://github.com/kashishvashisth/StressVision_Dashboard.git
-cd StressVision_Dashboard
-## 2. Backend Setup
+Open Terminal and run:
 
-Create and activate a Python virtual environment:
+    git clone https://github.com/kashishvashisth/StressVision_Dashboard.git
+
+Go inside the project folder:
+
+    cd StressVision_Dashboard
+
+## STEP 2 — Create a Python Virtual Environment
+
+Make sure you are inside the project root directory.
+
+Create the virtual environment:
 
     python3.11 -m venv .venv
+
+Activate it on macOS/Linux:
+
     source .venv/bin/activate
 
-Install dependencies:
-
-    python -m pip install --upgrade pip
-    pip install -r requirements-backend.txt
-
-Windows activation:
+For Windows PowerShell:
 
     .venv\Scripts\Activate.ps1
 
-## 3. Required Models
+## STEP 3 — Install Backend Dependencies
 
-Make sure these files exist:
+Make sure the virtual environment is activated.
+
+Upgrade pip:
+
+    python -m pip install --upgrade pip
+
+Install all backend dependencies:
+
+    pip install -r requirements-backend.txt
+
+Wait until the installation is complete.
+
+## STEP 4 — Verify Required Model Files
+
+Make sure the following model files are present:
 
 - models/best.onnx
 - models/custom_cnn_best.keras
 
-## 4. Start Backend
+These files are required by the backend for detection and classification.
 
-From the project root:
+## STEP 5 — Start the Flask Backend
+
+Open Terminal in the project root directory.
+
+Activate the virtual environment if it is not already active:
+
+    source .venv/bin/activate
+
+Start the backend:
 
     python backend.py
 
-Health check: http://127.0.0.1:5000/health
+The backend runs at:
 
-Keep this terminal running.
+    http://127.0.0.1:5000
 
-## 5. Frontend Setup
+Check the backend health endpoint in your browser:
 
-Open a second terminal:
+    http://127.0.0.1:5000/health
+
+Keep this terminal window open while using the application.
+
+## STEP 6 — Open a Second Terminal for the Frontend
+
+Do not stop the backend.
+
+Open a new Terminal window and navigate to the project:
+
+    cd StressVision_Dashboard/frontend
+
+If you are already in the project root, simply run:
 
     cd frontend
+
+Install frontend dependencies:
+
     npm install
+
+## STEP 7 — Start the Next.js Frontend
+
+In the frontend directory, run:
+
     npm run dev
 
-Open http://localhost:3000
+Wait until the development server starts.
 
-Default local API URL: http://127.0.0.1:5000
+## STEP 8 — Open the Dashboard
 
-Optional frontend/.env.local:
+Open your browser and visit:
+
+    http://localhost:3000
+
+The StressVision Dashboard should now be accessible.
+
+The frontend communicates with the local Flask backend at:
+
+    http://127.0.0.1:5000
+
+Optional frontend API configuration:
+
+Create or update frontend/.env.local with:
 
     NEXT_PUBLIC_API_URL=http://127.0.0.1:5000
 
-Restart frontend after changing environment variables.
+Restart the frontend server after changing environment variables.
 
-## 6. Camera Access
+## STEP 9 — Allow Camera Access
 
-Allow camera permission in your browser. Deployed websites require HTTPS for webcam access.
+- Open the dashboard in your browser.
+- Allow camera permission when prompted.
+- Make sure your webcam is connected and available.
+- Deployed websites must use HTTPS for browser camera access.
 
-## 7. Stop Application
+## STEP 10 — Stop the Application
 
-Press Ctrl+C in both terminal windows.
+To stop the frontend, press:
+
+    Ctrl + C
+
+To stop the backend, press:
+
+    Ctrl + C
+
+Do this in their respective terminal windows.
 
 ## Troubleshooting
 
-- Check backend status if API requests fail.
-- Verify model files if model loading fails.
-- Check API URL and camera permissions.
-- Ensure Python 3.11 and Node.js LTS are installed.
+**Backend is not starting**
+- Check that Python 3.11 is installed.
+- Make sure the virtual environment is activated.
+- Verify that backend dependencies are installed.
+
+**Model loading error**
+- Check that both required model files exist in the models directory.
+
+**Frontend is not starting**
+- Check that Node.js and npm are installed.
+- Run npm install inside the frontend directory.
+
+**Frontend cannot connect to backend**
+- Make sure the Flask backend is running.
+- Verify the API URL in frontend/.env.local.
+
+**Camera is not working**
+- Check browser camera permissions.
+- Make sure another application is not using the webcam.
 
 ## Disclaimer
 
