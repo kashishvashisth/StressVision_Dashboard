@@ -52,26 +52,31 @@ This project is an experimental research prototype, not a clinical diagnostic to
 
 The project includes two identified computer-vision dataset artifacts associated with its experimental models.
 
-### Stress Classification (Custom CNN)
+### 1. Stress Classification – Custom CNN
 
-- Candidate source: MultiPENG. Folder and filename patterns match, but original provenance is not independently verified.
-- Frame manifest records: 27,319.
-- Unique participant-session combinations: 596.
-- Labels: LOW and HIGH.
-- The CNN processes full-frame images resized to 128 × 128 pixels.
+1. Candidate source: MultiPENG. Folder and filename patterns match, but original provenance is not independently verified.
+2. Frame manifest records: 27,319.
+3. Unique participant-session combinations: 596.
+4. Labels: LOW and HIGH.
+5. Input image size: 128 × 128 pixels.
 
-### Facial Feature Detection (YOLO11n)
+### 2. Facial Feature Detection – YOLO11n
 
-- Dataset: 11,992 annotated images.
-- Classes: Face, Left Eye, Right Eye, Mouth.
-- Training images: 8,931.
-- Validation images: 1,533.
-- Test images: 1,528.
+1. Total annotated images: 11,992.
+2. Classes: Face, Left Eye, Right Eye, Mouth.
+3. Training images: 8,931.
+4. Validation images: 1,533.
+5. Test images: 1,528.
 
-### Dataset Relationship and Availability
+### 3. Dataset Relationship
 
-The two dataset manifests share 596 participant-session combinations. Stress scores and LOW/HIGH labels match across all 596 combinations.
+1. Both dataset manifests contain 596 common participant-session combinations.
+2. Stress scores match across all 596 combinations.
+3. LOW/HIGH labels match across all 596 combinations.
 
-Original videos, extracted frames, and dataset archives are not included in this repository. The exact training data used for the currently deployed model weights and the dataset preparation history have not yet been independently verified.
+### 4. Dataset Availability and Licensing
 
-Dataset source attribution and applicable redistribution terms must be verified before redistribution. Do not assume that the dataset or its recordings may be redistributed.
+1. Original videos, extracted frames, and dataset archives are not included in this repository.
+2. Exact training data used for the currently deployed model weights has not yet been independently verified.
+3. Dataset source attribution and applicable redistribution terms must be verified before redistribution.
+4. Do not assume that the dataset or its recordings may be redistributed.
