@@ -10,7 +10,7 @@ from flask import Flask, request, jsonify
 # ============================================================
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-YOLO_PATH = os.path.join(BASE_DIR, "models", "best.pt")
+YOLO_PATH = os.path.join(BASE_DIR, "models", "best.onnx")
 CNN_PATH = os.path.join(BASE_DIR, "models", "custom_cnn_best.keras")
 
 CNN_SIZE = (128, 128)
@@ -55,10 +55,10 @@ def load_models():
 
     with model_lock:
         import tensorflow as tf
-        from ultralytics import YOLO
+        from onnx_detector import ONNXDetector
         if yolo_model is None:
             print("Loading YOLO11n...")
-            yolo_model = YOLO(YOLO_PATH)
+            yolo_model = ONNXDetector(YOLO_PATH)
             print("YOLO11n loaded")
 
         if cnn_model is None:
@@ -150,16 +150,7 @@ def predict():
 
         load_models()
 
-        results = yolo_model.predict(
-            source=frame,
-            conf=0.25,
-            verbose=False,
-            device="cpu"
-        )
-
-        result = results[0]
-
-        detections = []
+        detections = yolo_model.predict(frame, conf=0.25)
 
         detection_status = {
             "Face": False,
@@ -168,52 +159,8 @@ def predict():
             "Mouth": False
         }
 
-
-        if result.boxes is not None:
-
-            for box in result.boxes:
-
-                cls_id = int(box.cls[0])
-
-                confidence = float(
-                    box.conf[0]
-                )
-
-                x1, y1, x2, y2 = map(
-                    int,
-                    box.xyxy[0].tolist()
-                )
-
-                class_name = CLASS_NAMES.get(
-                    cls_id,
-                    f"Class {cls_id}"
-                )
-
-                detection_status[
-                    class_name
-                ] = True
-
-
-                detections.append({
-
-                    "class_id": cls_id,
-
-                    "class_name": class_name,
-
-                    "confidence": round(
-                        confidence,
-                        4
-                    ),
-
-                    "box": [
-                        x1,
-                        y1,
-                        x2,
-                        y2
-                    ]
-
-                })
-
+        for detection in detections:
+            detection_status[detection["class_name"]] = True
 
         # ----------------------------------------------------
         # CUSTOM CNN

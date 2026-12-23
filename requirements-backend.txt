@@ -3,4 +3,4 @@ gunicorn
 numpy==2.4.6
 opencv-python-headless==5.0.0.93
 tensorflow==2.21.0
-ultralytics==8.4.150
+onnxruntime==1.32.0
