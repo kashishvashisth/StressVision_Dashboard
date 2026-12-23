@@ -23,3 +23,5 @@ node_modules/
 .next/
 out/
 .vercel/
+
+models/best.pt

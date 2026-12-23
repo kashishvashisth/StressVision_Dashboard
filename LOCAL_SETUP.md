@@ -1,194 +1,83 @@
-# StressVision Dashboard
 
-A real-time computer vision dashboard for facial feature detection and experimental stress-level analysis using deep learning.
-
-## Features
-
-- Real-time webcam video analysis
-- YOLO11n-based detection of Face, Left Eye, Right Eye, and Mouth
-- Custom CNN-based stress prediction
-- Session-level analysis using the 75th percentile (P75)
-- LOW/HIGH session classification
-- Interactive Streamlit dashboard
-- Flask backend for model inference
-- WebRTC-based webcam streaming
+# StressVision Dashboard — Local Setup
 
 ## Requirements
-
-Before starting, make sure you have:
-
 - Python 3.11
+- Node.js LTS and npm
 - Git
-- A working webcam
-- Internet connection for installing dependencies
-- A modern web browser (Chrome, Edge, Firefox, or Safari)
+- Webcam and modern browser
 
-**Supported environments:**
-- macOS
-- Linux
-- Windows using WSL2 (Ubuntu recommended)
-
-## 1. Clone the Repository
-
-Open Terminal (macOS/Linux) or your WSL2 Ubuntu terminal (Windows).
+## 1. Clone Repository
 
 ```bash
 git clone https://github.com/kashishvashisth/StressVision_Dashboard.git
 cd StressVision_Dashboard
-```
+## 2. Backend Setup
 
-## 2. Check Python Version
+Create and activate a Python virtual environment:
 
-```bash
-python3.11 --version
-```
+    python3.11 -m venv .venv
+    source .venv/bin/activate
 
-Python 3.11 is recommended for this project.
+Install dependencies:
 
-If Python 3.11 is not installed, install it before continuing.
+    python -m pip install --upgrade pip
+    pip install -r requirements-backend.txt
 
-## 3. Create a Virtual Environment
+Windows activation:
 
-```bash
-python3.11 -m venv venv
-```
+    .venv\Scripts\Activate.ps1
 
-Activate the environment:
+## 3. Required Models
 
-**macOS / Linux / WSL2:**
+Make sure these files exist:
 
-```bash
-source venv/bin/activate
-```
+- models/best.onnx
+- models/custom_cnn_best.keras
 
-After activation, `(venv)` should appear in your terminal.
+## 4. Start Backend
 
-## 4. Upgrade pip
+From the project root:
 
-```bash
-python -m pip install --upgrade pip
-```
+    python backend.py
 
-## 5. Install Project Dependencies
+Health check: http://127.0.0.1:5000/health
 
-Install both frontend and backend dependencies:
+Keep this terminal running.
 
-```bash
-pip install -r requirements.txt -r requirements-backend.txt
-```
+## 5. Frontend Setup
 
-This may take a few minutes because the project uses computer vision and deep learning libraries.
+Open a second terminal:
 
-## 6. Check Model Files
+    cd frontend
+    npm install
+    npm run dev
 
-Make sure these model files are available:
+Open http://localhost:3000
 
-```text
-models/
-├── best.pt
-└── custom_cnn_best.keras
-```
+Default local API URL: http://127.0.0.1:5000
 
-Both model files are required for prediction.
+Optional frontend/.env.local:
 
-## 7. Start the Application
+    NEXT_PUBLIC_API_URL=http://127.0.0.1:5000
 
-Run the following command from the project root directory:
+Restart frontend after changing environment variables.
 
-```bash
-PORT=8501 bash start.sh
-```
+## 6. Camera Access
 
-This starts:
+Allow camera permission in your browser. Deployed websites require HTTPS for webcam access.
 
-- Flask backend on port 5000
-- Streamlit dashboard on port 8501
+## 7. Stop Application
 
-The backend health check is performed automatically by the startup script.
-
-Keep this terminal running while using the application.
-
-## 8. Open the Dashboard
-
-Open your browser and visit:
-
-http://localhost:8501
-
-Allow camera permission when your browser asks for it.
-
-Click the camera Start button to begin webcam streaming.
-
-## 9. Check Backend Health
-
-To verify that the backend is running, open:
-
-http://127.0.0.1:5000/health
-
-A successful response should show the backend status as OK.
-
-## 10. Stop the Application
-
-Go back to the terminal where the application is running.
-
-Press:
-
-```text
-Control + C
-```
-
-This stops the running application.
-
-## Project Structure
-
-```text
-StressVision_Dashboard/
-│
-├── app.py
-├── backend.py
-├── start.sh
-├── requirements.txt
-├── requirements-backend.txt
-├── render.yaml
-│
-└── models/
-    ├── best.pt
-    └── custom_cnn_best.keras
-```
+Press Ctrl+C in both terminal windows.
 
 ## Troubleshooting
 
-**1. Python command not found**
+- Check backend status if API requests fail.
+- Verify model files if model loading fails.
+- Check API URL and camera permissions.
+- Ensure Python 3.11 and Node.js LTS are installed.
 
-Check whether Python 3.11 is installed and available in your terminal.
+## Disclaimer
 
-**2. Dependency installation fails**
-
-Upgrade pip and retry installing the requirements.
-
-**3. Webcam does not start**
-
-- Allow camera access in browser settings.
-- Make sure no other application is using the webcam.
-- Use `http://localhost:8501` rather than a remote HTTP address.
-- Check terminal logs for WebRTC errors.
-
-**4. Backend is not responding**
-
-Check whether the Flask backend started successfully and whether port 5000 is available.
-
-**5. Model file not found**
-
-Verify that both model files exist inside the `models/` directory.
-
-## Important Notes
-
-- Metered TURN credentials are not required as a mandatory step for the basic local setup.
-- WebRTC connectivity can depend on network and firewall conditions.
-- Local webcam functionality does not guarantee that webcam streaming will work on every public hosting platform.
-- Do not upload private credentials or secrets to GitHub.
-
----
-
-**Repository:** https://github.com/kashishvashisth/StressVision_Dashboard
-
-**Local Dashboard:** http://localhost:8501
+This is an experimental research prototype, not a clinical diagnostic tool. Do not use its outputs for medical diagnosis or high-stakes decisions.

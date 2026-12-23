@@ -1,39 +1,49 @@
 # StressVision Dashboard
 
-🚀 **Live Demo:** https://stressvision-single.onrender.com
+A computer-vision research prototype that analyzes webcam frames and provides an experimental visual-stress estimate.
 
-A real-time computer vision dashboard for experimental stress-level analysis using facial cues and deep learning.
+## Current Technology Stack
 
-## Features
+- **Frontend:** Next.js, React, TypeScript
+- **Backend:** Flask
+- **Object Detection:** YOLO11n exported to ONNX Runtime
+- **Image Classification:** Custom CNN using Keras
 
-- Real-time webcam video analysis.
-- YOLO-based detection of Face, Left Eye, Right Eye, and Mouth.
-- CNN-based HIGH probability prediction.
-- Session-level analysis using the 75th percentile (P75).
-- LOW/HIGH session classification.
-- Interactive Streamlit dashboard with probability trends.
-- Flask backend for model inference.
-
-## Tech Stack
-
-- Python 3.11
-- Streamlit
-- Flask
-- Streamlit WebRTC
-- OpenCV
-- TensorFlow / Keras
-- Ultralytics YOLO
-- NumPy and Pandas
-
-## Project Structure
+## Repository Structure
 
 ```text
 StressVision_Dashboard/
-├── app.py
 ├── backend.py
+├── onnx_detector.py
 ├── models/
-│   ├── best.pt
+│   ├── best.onnx
 │   └── custom_cnn_best.keras
-├── README.md
-└── .gitignore
-```
+├── frontend/
+├── requirements-backend.txt
+├── render.yaml
+└── LOCAL_SETUP.md
+
+## Run Locally
+
+See [LOCAL_SETUP.md](LOCAL_SETUP.md) for complete instructions.
+
+Quick steps:
+
+1. Install Python 3.11 and Node.js LTS.
+2. Install backend dependencies using `pip install -r requirements-backend.txt`.
+3. Start the backend using `python backend.py`.
+4. Open another terminal, enter `frontend/`, and run `npm install`.
+5. Run `npm run dev` and open http://localhost:3000.
+
+## Backend Endpoints
+
+- `GET /health` — backend health check.
+- `POST /predict` — processes an image and returns prediction results.
+
+## Deployment
+
+The frontend and backend are deployed separately. Configure `NEXT_PUBLIC_API_URL` in the frontend with the backend URL and `FRONTEND_ORIGIN` in the backend with the frontend origin.
+
+## Disclaimer
+
+This project is an experimental research prototype, not a clinical diagnostic tool. Its outputs should not be used for medical diagnosis or high-stakes decisions.
